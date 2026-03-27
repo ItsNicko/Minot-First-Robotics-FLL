@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minot First Lego League</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {}
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f4f8;
+            transition: background-color 0.3s ease;
+        }
+
+        body.dark {
+            background-color: #111827;
+        }
+
+        body.dark .bg-grid {
+            background-image: radial-gradient(circle, #374151 1px, transparent 1px);
+        }
+
+        /* Lego Stud Styling */
+        .lego-stud {
+            width: 48px;
+            height: 24px;
+            border-radius: 50%;
+            position: absolute;
+            top: -12px;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 10;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .lego-stud::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 8px;
+            width: 32px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* Full Width Lego Brick */
+        .lego-brick {
+            position: relative;
+            width: 100%;
+            border-radius: 8px 8px 4px 4px;
+            box-shadow: 
+                inset 0 -8px 0 rgba(0,0,0,0.15),
+                inset 0 4px 0 rgba(255,255,255,0.3),
+                0 15px 35px rgba(0,0,0,0.2),
+                0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .lego-brick:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 
+                inset 0 -8px 0 rgba(0,0,0,0.15),
+                inset 0 4px 0 rgba(255,255,255,0.3),
+                0 25px 50px rgba(0,0,0,0.3),
+                0 10px 20px rgba(0,0,0,0.2);
+            z-index: 100 !important;
+        }
+
+        .lego-brick.expanded {
+            transform: scale(1.05);
+            z-index: 200 !important;
+            box-shadow: 
+                inset 0 -8px 0 rgba(0,0,0,0.15),
+                inset 0 4px 0 rgba(255,255,255,0.3),
+                0 30px 60px rgba(0,0,0,0.4);
+        }
+
+        /* Stacking Effect*/
+        .brick-stack {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            padding-top: 20px;
+        }
+
+        .brick-stack .lego-brick {
+            margin-top: -35px;
+            position: relative;
+        }
+
+        .brick-stack .lego-brick:first-child {
+            margin-top: 0;
+        }
+
+        /* Alternate stacking for realistic Lego look */
+        .brick-stack .lego-brick:nth-child(odd) {
+            transform-origin: center;
+        }
+
+        .brick-stack .lego-brick:nth-child(even) {
+            transform-origin: center;
+        }
+
+        .brick-stack .lego-brick:nth-child(odd):hover {
+            transform: translateY(-12px) rotate(-1deg) scale(1.02);
+        }
+
+        .brick-stack .lego-brick:nth-child(even):hover {
+            transform: translateY(-12px) rotate(1deg) scale(1.02);
+        }
+
+        /* Brick Colors with proper shading */
+        .brick-red { background: #dc2626; }
+        .brick-red .lego-stud { background: #dc2626; }
+        .brick-blue { background: #2563eb; }
+        .brick-blue .lego-stud { background: #2563eb; }
+        .brick-yellow { background: #facc15; }
+        .brick-yellow .lego-stud { background: #facc15; }
+        .brick-green { background: #16a34a; }
+        .brick-green .lego-stud { background: #16a34a; }
+        .brick-purple { background: #9333ea; }
+        .brick-purple .lego-stud { background: #9333ea; }
+        .brick-orange { background: #ea580c; }
+        .brick-orange .lego-stud { background: #ea580c; }
+
+        /* Team Details Expansion */
+        .team-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        .lego-brick.expanded .team-details {
+            max-height: 600px;
+            opacity: 1;
+        }
+
+        .team-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        body.dark .stat-box {
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* Hero Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+
+        @keyframes float-delayed {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(-2deg); }
+        }
+
+        .floating-brick {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-brick-delayed {
+            animation: float-delayed 5s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Grid pattern background */
+        .bg-grid {
+            background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Explosion Animation */
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        @keyframes reform {
+            0% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            pointer-events: none;
+        }
+
+        .exploding-block.exploded {
+            animation: explode 0.6s ease-out forwards;
+        }
+
+        .exploding-block.reforming {
+            animation: reform 0.8s ease-out forwards;
+        }
+
+        /* Team Image Styling */
+        .team-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        /* Bot and Project Cards */
+        .info-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        body.dark .info-card {
+            background: rgba(0,0,0,0.2);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .info-card h4 {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Lego Block Styling for Info Cards */
+        .lego-info-card {
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Ensure text visibility in both modes */
+        body.dark .text-gray-900 {
+            color: white;
+        }
+        
+        body.dark .text-gray-700 {
+            color: #d1d5db;
+        }
+        
+        body.dark .text-gray-600 {
+            color: #9ca3af;
+        }
+        
+        body.dark .text-gray-500 {
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-grid min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 dark:bg-gray-900/90 backdrop-blur-md shadow-sm z-[9999] border-b-4 border-yellow-400">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-red-500 rounded flex items-center justify-center shadow-lg">
+                        <i data-lucide="box" class="text-white w-5 h-5"></i>
+                    </div>
+                    <span class="font-bold text-xl text-gray-800 dark:text-white">Minot FLL</span>
+                </div>
+                
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="https://minotfirstrobotics.com" class="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-semibold transition flex items-center gap-1">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        Back to Main Site
+                    </a>
+                    <a href="#teams" class="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-semibold transition">Teams</a>
+                    <a href="#about" class="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-semibold transition">About</a>
+                    <a href="#join" class="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-semibold transition">Join Us</a>
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                        <i data-lucide="moon" class="w-5 h-5 text-gray-600 dark:text-gray-300 hidden dark:block" id="dark-icon"></i>
+                        <i data-lucide="sun" class="w-5 h-5 text-gray-600 block dark:hidden" id="light-icon"></i>
+                    </button>
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-full font-bold shadow-lg transform hover:scale-105 transition">
+                        Contact
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 md:hidden">
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                        <i data-lucide="moon" class="w-5 h-5 text-gray-600 dark:text-gray-300 hidden dark:block"></i>
+                        <i data-lucide="sun" class="w-5 h-5 text-gray-600 block dark:hidden"></i>
+                    </button>
+                    <button class="p-2" onclick="toggleMenu()">
+                        <i data-lucide="menu" class="w-6 h-6 text-gray-700 dark:text-gray-300"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-900 border-t dark:border-gray-700">
+            <div class="px-4 pt-2 pb-4 space-y-2">
+                <a href="https://minotfirstrobotics.com" class="block px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded flex items-center gap-2">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Back to Main Site
+                </a>
+                <a href="#teams" class="block px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded">Teams</a>
+                <a href="#about" class="block px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded">About</a>
+                <a href="#join" class="block px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded">Join Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-4 overflow-hidden bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6 z-10">
+                    <div class="inline-flex items-center gap-2 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-4 py-2 rounded-full font-bold text-sm border border-yellow-300 dark:border-yellow-600">
+                        <i data-lucide="trophy" class="w-4 h-4"></i>
+                        Decode 2026 Season
+                    </div>
+                    
+                    <h1 class="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white leading-tight">
+                        Build Your
+                        <span class="text-blue-600 dark:text-blue-400 block">Future</span>
+                        <span class="text-red-600 dark:text-red-400">One Brick</span>
+                        <span class="text-gray-900 dark:text-white"> at a Time</span>
+                    </h1>
+                    
+                    <p class="text-xl text-gray-700 dark:text-gray-300 leading-relaxed max-w-lg font-medium">
+                        First Lego League brings together creative minds to solve real-world problems through robotics, innovation, and teamwork.
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <button class="bg-red-500 hover:bg-red-600 text-white px-8 py-4 rounded-lg font-bold shadow-xl transform hover:-translate-y-1 transition flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                            Meet the Teams
+                        </button>
+                        <button class="bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-300 px-8 py-4 rounded-lg font-bold shadow-lg transform hover:-translate-y-1 transition flex items-center gap-2">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i>
+                            Watch Video
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-4 pt-4 text-sm text-gray-500">
+                        <div class="flex -space-x-2">
+                            <div class="w-8 h-8 rounded-full bg-blue-400 border-2 border-white flex items-center justify-center text-white text-xs font-bold">JD</div>
+                            <div class="w-8 h-8 rounded-full bg-green-400 border-2 border-white flex items-center justify-center text-white text-xs font-bold">SK</div>
+                            <div class="w-8 h-8 rounded-full bg-yellow-400 border-2 border-white flex items-center justify-center text-white text-xs font-bold">AM</div>
+                        </div>
+                        <span>Join 50+ students in Minot</span>
+                    </div>
+                </div>
+
+                <!-- Hero Visual - Floating Lego Structure -->
+                <div class="relative h-96 md:h-[500px] hidden md:block">
+                    <!-- Floating Bricks -->
+                    <div class="absolute top-10 left-10 w-32 h-20 bg-red-500 rounded-lg floating-brick shadow-2xl flex items-center justify-center">
+                        <div class="flex gap-2 absolute -top-3">
+                            <div class="w-6 h-3 bg-red-400 rounded-full"></div>
+                            <div class="w-6 h-3 bg-red-400 rounded-full"></div>
+                        </div>
+                        <i data-lucide="cpu" class="w-12 h-12 text-white/80"></i>
+                    </div>
+
+                    <div class="absolute top-32 right-20 w-40 h-24 bg-blue-500 rounded-lg floating-brick-delayed shadow-2xl flex items-center justify-center z-20">
+                        <div class="flex gap-2 absolute -top-3 left-4">
+                            <div class="w-6 h-3 bg-blue-400 rounded-full"></div>
+                            <div class="w-6 h-3 bg-blue-400 rounded-full"></div>
+                            <div class="w-6 h-3 bg-blue-400 rounded-full"></div>
+                        </div>
+                        <i data-lucide="cog" class="w-16 h-16 text-white/80 animate-spin-slow"></i>
+                    </div>
+
+                    <div class="absolute bottom-20 left-20 w-36 h-20 bg-yellow-400 rounded-lg floating-brick shadow-2xl flex items-center justify-center z-10" style="animation-delay: 2s;">
+                        <div class="flex gap-2 absolute -top-3">
+                            <div class="w-6 h-3 bg-yellow-300 rounded-full"></div>
+                            <div class="w-6 h-3 bg-yellow-300 rounded-full"></div>
+                        </div>
+                        <i data-lucide="lightbulb" class="w-12 h-12 text-yellow-800/80"></i>
+                    </div>
+
+                    <div class="absolute bottom-10 right-10 w-28 h-16 bg-green-500 rounded-lg floating-brick-delayed shadow-2xl flex items-center justify-center" style="animation-delay: 0.5s;">
+                        <div class="flex gap-2 absolute -top-3">
+                            <div class="w-6 h-3 bg-green-400 rounded-full"></div>
+                        </div>
+                        <i data-lucide="wrench" class="w-10 h-10 text-white/80"></i>
+                    </div>
+
+                    <!-- Connection Lines -->
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-30" style="z-index: 5;">
+                        <path d="M 80 60 Q 150 150 250 120" stroke="#cbd5e1" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                        <path d="M 250 120 Q 200 250 150 300" stroke="#cbd5e1" stroke-width="3" fill="none" stroke-dasharray="5,5"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-12 bg-white dark:bg-gray-900 border-y border-gray-200 dark:border-gray-700 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="space-y-2">
+                    <div class="text-4xl font-bold text-blue-500">5</div>
+                    <div class="text-gray-600 dark:text-gray-400">Active Teams</div>
+                </div>
+                <div class="space-y-2">
+                    <div class="text-4xl font-bold text-red-500">50+</div>
+                    <div class="text-gray-600 dark:text-gray-400">Students</div>
+                </div>
+                <div class="space-y-2">
+                    <div class="text-4xl font-bold text-yellow-500">5</div>
+                    <div class="text-gray-600 dark:text-gray-400">Years Running</div>
+                </div>
+                <div class="space-y-2">
+                    <div class="text-4xl font-bold text-green-500">∞</div>
+                    <div class="text-gray-600 dark:text-gray-400">Possibilities</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teams Section - Stacked Legos -->
+    <section id="teams" class="py-20 px-4 bg-gray-100 dark:bg-gray-800 transition-colors duration-300">
+        <div class="w-full">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">Our Teams</h2>
+                <p class="text-xl text-gray-700 dark:text-gray-300">Click any brick to explore the team</p>
+                <div class="w-24 h-1 bg-yellow-400 mx-auto mt-4 rounded"></div>
+            </div>
+
+            <div class="brick-stack" id="team-stack">
+                <!-- 5 Teams will be inserted here by JavaScript -->
+            </div>
+
+            <div class="text-center mt-16 px-4">
+                <p class="text-gray-500 dark:text-gray-400 text-sm">Want to join? Contact us!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h2 class="text-4xl font-black text-gray-900 dark:text-white drop-shadow-md">What is First Lego League?</h2>
+                    <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed font-medium">
+                        First Lego League guides youth through STEM learning and exploration at an early age. 
+                        From Discover (ages 4-6), to Explore (ages 6-10), and Challenge (ages 9-16), 
+                        students gain habits of learning, confidence, and teamwork skills.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="lego-info-card flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-gray-800 border-b-4 border-blue-400 dark:border-blue-600 shadow-lg hover:shadow-xl transition cursor-pointer group transform hover:-translate-y-1">
+                            <div class="w-12 h-12 bg-blue-500 rounded flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition shadow-lg relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-b from-blue-400 to-blue-600"></div>
+                                <i data-lucide="brain" class="w-6 h-6 text-white relative z-10 drop-shadow-md"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 dark:text-white text-lg">Core Values</h3>
+                                <p class="text-gray-600 dark:text-gray-300">Emphasizing teamwork, discovery, and innovation</p>
+                            </div>
+                        </div>
+                        
+                        <div class="lego-info-card flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-gray-800 border-b-4 border-red-500 dark:border-red-600 shadow-lg hover:shadow-xl transition cursor-pointer group transform hover:-translate-y-1">
+                            <div class="w-12 h-12 bg-red-500 rounded flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition shadow-lg relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-b from-red-400 to-red-600"></div>
+                                <i data-lucide="cpu" class="w-6 h-6 text-white relative z-10 drop-shadow-md"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 dark:text-white text-lg">The Robot Game</h3>
+                                <p class="text-gray-600 dark:text-gray-300">Designing and programming autonomous LEGO robots</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative cursor-pointer lego-base-plate" onclick="explodeBlocks()" id="blocks-container">
+                    <div class="aspect-square bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-3xl p-8 flex items-center justify-center relative overflow-hidden border-4 border-green-300 dark:border-green-700 transition-colors duration-300 shadow-inner" style="background-image: radial-gradient(circle, rgba(34,197,94,0.1) 2px, transparent 2px); background-size: 24px 24px;">
+                        <div class="grid grid-cols-3 gap-4" id="exploding-grid">
+                            <div class="exploding-block lego-stud-block w-20 h-20 bg-red-500 rounded shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition relative" data-color="red" onclick="explodeSingleBlock(this)">
+                                <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1">
+                                    <div class="w-4 h-2 bg-red-400 rounded-full shadow-inner"></div>
+                                </div>
+                                <i data-lucide="heart" class="w-8 h-8 text-white drop-shadow-md"></i>
+                            </div>
+                            <div class="exploding-block lego-stud-block w-20 h-20 bg-blue-500 rounded shadow-lg flex items-center justify-center mt-8 cursor-pointer hover:scale-110 transition relative" data-color="blue" onclick="explodeSingleBlock(this)">
+                                <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1">
+                                    <div class="w-4 h-2 bg-blue-400 rounded-full shadow-inner"></div>
+                                </div>
+                                <i data-lucide="zap" class="w-8 h-8 text-white drop-shadow-md"></i>
+                            </div>
+                            <div class="exploding-block lego-stud-block w-20 h-20 bg-yellow-400 rounded shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition relative" data-color="yellow" onclick="explodeSingleBlock(this)">
+                                <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1">
+                                    <div class="w-4 h-2 bg-yellow-300 rounded-full shadow-inner"></div>
+                                </div>
+                                <i data-lucide="star" class="w-8 h-8 text-yellow-900 drop-shadow-md"></i>
+                            </div>
+                            <div class="exploding-block lego-stud-block w-20 h-20 bg-green-500 rounded shadow-lg flex items-center justify-center mt-4 cursor-pointer hover:scale-110 transition relative" data-color="green" onclick="explodeSingleBlock(this)">
+                                <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1">
+                                    <div class="w-4 h-2 bg-green-400 rounded-full shadow-inner"></div>
+                                </div>
+                                <i data-lucide="target" class="w-8 h-8 text-white drop-shadow-md"></i>
+                            </div>
+                            <div class="exploding-block lego-stud-block w-20 h-20 bg-orange-500 rounded shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition relative" data-color="orange" onclick="explodeSingleBlock(this)">
+                                <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1">
+                                    <div class="w-4 h-2 bg-orange-400 rounded-full shadow-inner"></div>
+                                </div>
+                                <i data-lucide="award" class="w-8 h-8 text-white drop-shadow-md"></i>
+                            </div>
+                            <div class="exploding-block lego-stud-block w-20 h-20 bg-purple-500 rounded shadow-lg flex items-center justify-center mt-8 cursor-pointer hover:scale-110 transition relative" data-color="purple" onclick="explodeSingleBlock(this)">
+                                <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1">
+                                    <div class="w-4 h-2 bg-purple-400 rounded-full shadow-inner"></div>
+                                </div>
+                                <i data-lucide="rocket" class="w-8 h-8 text-white drop-shadow-md"></i>
+                            </div>
+                        </div>
+                        <div id="particles-container" class="absolute inset-0 pointer-events-none"></div>
+                        <div class="absolute bottom-4 left-0 right-0 text-center text-sm text-gray-500 dark:text-gray-400 font-semibold animate-pulse">
+                            Tap each block to explode!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Join CTA -->
+    <section id="join" class="py-20 px-4 bg-gray-100 dark:bg-gray-800 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-blue-500 rounded-2xl p-8 md:p-12 text-white text-center shadow-lg">
+                
+                <div class="relative z-10 space-y-6">
+                    <h2 class="text-4xl md:text-5xl font-black">Ready to Build?</h2>
+                    <p class="text-xl text-blue-100 max-w-2xl mx-auto">
+                        Join Minot's most creative robotics community. No experience needed - just bring your imagination!
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                        <button class="bg-yellow-400 hover:bg-yellow-300 text-yellow-900 px-8 py-4 rounded-lg font-bold shadow-lg transform hover:scale-105 transition">
+                            Events
+                        </button>
+                        <button class="bg-white/20 hover:bg-white/30 text-white border-2 border-white px-8 py-4 rounded-lg font-bold transition">
+                            Contact a Coach
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 dark:bg-gray-950 text-white py-12 border-t-4 border-yellow-400 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div class="col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-10 h-10 bg-red-500 rounded flex items-center justify-center">
+                            <i data-lucide="box" class="text-white w-6 h-6"></i>
+                        </div>
+                        <span class="font-bold text-2xl">Minot FLL</span>
+                    </div>
+                    <p class="text-gray-300 leading-relaxed">
+                        Inspiring the next generation of innovators, problem solvers, and creative thinkers through the exciting world of robotics and STEM.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-yellow-400 transition">Teams</a></li>
+                        <li><a href="#" class="hover:text-yellow-400 transition">Schedule</a></li>
+                        <li><a href="#" class="hover:text-yellow-400 transition">Resources</a></li>
+                        <li><a href="https://minotfirstrobotics.com/gallery.html" class="hover:text-yellow-400 transition">Gallery</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Connect</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                            <i data-lucide="facebook" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-400 transition">
+                            <i data-lucide="twitter" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-pink-500 transition">
+                            <i data-lucide="instagram" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-500">
+                <p>&copy; 2024 Minot First Lego League. Built with <i data-lucide="heart" class="w-4 h-4 inline text-red-500"></i> and LEGO bricks.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Team Data - Exactly 5 Teams with expanded details
+        const teams = [
+            {
+                name: "team",
+                school: "team",
+                color: "brick-red",
+                members: 6,
+                grades: "6th - 8th",
+                achievement: "win",
+                icon: "trophy",
+                description: "desc",
+                bot: {
+                    name: "team",
+                    description: "desc",
+                    features: ["3", "2", "1"]
+                },
+                teamPhoto: "http://static.photos/people/640x360/123",
+                awards: ["team", "team"],
+                coach: "team",
+                year: 4
+            },
+            {
+                name: "team",
+                school: "team",
+                color: "brick-blue",
+                members: 6,
+                grades: "6th - 8th",
+                achievement: "win",
+                icon: "trophy",
+                description: "desc",
+                bot: {
+                    name: "team",
+                    description: "desc",
+                    features: ["3", "2", "1"]
+                },
+                teamPhoto: "http://static.photos/people/640x360/123",
+                awards: ["team", "team"],
+                coach: "team",
+                year: 4
+            },
+            {
+                name: "team",
+                school: "team",
+                color: "brick-yellow",
+                members: 6,
+                grades: "6th - 8th",
+                achievement: "win",
+                icon: "trophy",
+                description: "desc",
+                bot: {
+                    name: "team",
+                    description: "desc",
+                    features: ["3", "2", "1"]
+                },
+                teamPhoto: "http://static.photos/people/640x360/123",
+                awards: ["team", "team"],
+                coach: "team",
+                year: 4
+            },
+            {
+                name: "team",
+                school: "team",
+                color: "brick-green",
+                members: 6,
+                grades: "6th - 8th",
+                achievement: "win",
+                icon: "trophy",
+                description: "desc",
+                bot: {
+                    name: "team",
+                    description: "desc",
+                    features: ["3", "2", "1"]
+                },
+                teamPhoto: "http://static.photos/people/640x360/123",
+                awards: ["team", "team"],
+                coach: "team",
+                year: 4
+            },
+            {
+                name: "team",
+                school: "team",
+                color: "brick-purple",
+                members: 6,
+                grades: "6th - 8th",
+                achievement: "win",
+                icon: "trophy",
+                description: "desc",
+                bot: {
+                    name: "team",
+                    description: "desc",
+                    features: ["3", "2", "1"]
+                },
+                teamPhoto: "http://static.photos/people/640x360/123",
+                awards: ["team", "team"],
+                coach: "team",
+                year: 4
+            }
+        ];
+
+        // Render Teams
+        function renderTeams() {
+            const container = document.getElementById('team-stack');
+            
+            teams.forEach((team, index) => {
+                const brick = document.createElement('div');
+                brick.className = `lego-brick ${team.color} p-6 md:p-8 text-white relative`;
+                brick.style.zIndex = 50 - index;
+                brick.onclick = () => toggleBrick(brick);
+                brick.setAttribute('role', 'button');
+                brick.setAttribute('tabindex', '0');
+                
+                // Add keyboard support
+                brick.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleBrick(brick);
+                    }
+                });
+                
+                brick.innerHTML = `
+                    <div class="pointer-events-none">
+                        <!-- 5 Studs for full width look -->
+                        <div class="absolute -top-3 left-0 right-0 flex justify-center gap-2 md:gap-4 px-4">
+                            <div class="lego-stud ${team.color}"></div>
+                            <div class="lego-stud ${team.color}"></div>
+                            <div class="lego-stud ${team.color}"></div>
+                            <div class="lego-stud ${team.color}"></div>
+                            <div class="lego-stud ${team.color}"></div>
+                        </div>
+                        
+                        <!-- Summary View -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4 md:gap-6">
+                                <div class="w-16 h-16 md:w-20 md:h-20 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm shadow-lg">
+                                    <i data-lucide="${team.icon}" class="w-8 h-8 md:w-10 md:h-10 text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl md:text-3xl font-bold">${team.name}</h3>
+                                    <p class="text-white/80 text-sm md:text-base">${team.school} • ${team.grades}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-3xl md:text-4xl font-black">${team.members}</div>
+                                <div class="text-xs uppercase tracking-wider opacity-80">Members</div>
+                                <div class="mt-2">
+                                    <i data-lucide="chevron-down" class="w-6 h-6 mx-auto expand-icon transition-transform duration-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Expanded Details -->
+                        <div class="team-details">
+                            <div class="mt-6 pt-6 border-t border-white/20">
+                                <p class="text-lg leading-relaxed mb-4">${team.description}</p>
+                                
+                                <!-- Team Photo -->
+                                <div class="mb-4 rounded-lg overflow-hidden">
+                                    <img src="${team.teamPhoto}" alt="${team.name} Team Photo" class="w-full h-48 md:h-56 object-cover">
+                                </div>
+                                
+                                <!-- Bot Card -->
+                                <div class="info-card bg-white/10 dark:bg-black/20 mb-4 mt-4">
+                                    <h4 class="text-white dark:text-white flex items-center gap-2">
+                                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                                        Robot: ${team.bot.name}
+                                    </h4>
+                                    <p class="text-sm text-white/80 dark:text-gray-300 mb-3">${team.bot.description}</p>
+                                    <div class="space-y-1">
+                                        ${team.bot.features.map(feature => `
+                                            <div class="flex items-center gap-2 text-sm text-white/90 dark:text-gray-300">
+                                                <i data-lucide="check-circle" class="w-4 h-4 text-yellow-300"></i>
+                                                ${feature}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                    <div class="stat-box">
+                                        <div class="text-2xl font-bold mb-1">${team.coach}</div>
+                                        <div class="text-xs uppercase opacity-80">Coach</div>
+                                    </div>
+                                    <div class="stat-box">
+                                        <div class="text-2xl font-bold mb-1">${team.members}</div>
+                                        <div class="text-xs uppercase opacity-80">Members</div>
+                                    </div>
+                                    <div class="stat-box">
+                                        <div class="text-2xl font-bold mb-1">Year ${team.year}</div>
+                                        <div class="text-xs uppercase opacity-80">Experience</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex flex-wrap gap-2 mt-4">
+                                    ${team.awards.map(award => `
+                                        <span class="text-sm font-bold bg-white/20 px-3 py-1 rounded-full border border-white/30">
+                                            <i data-lucide="award" class="w-3 h-3 inline mr-1"></i>
+                                            ${award}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                                
+                                <div class="mt-6 flex justify-center">
+                                    <button class="bg-white/20 hover:bg-white/30 text-white px-6 py-2 rounded-full font-semibold transition flex items-center gap-2">
+                                        <i data-lucide="mail" class="w-4 h-4"></i>
+                                        Contact Team
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Bottom Badge -->
+                        <div class="mt-4 pt-4 border-t border-white/20 flex items-center justify-between">
+                            <span class="text-sm font-bold bg-white/20 px-4 py-2 rounded-full border border-white/30">
+                                <i data-lucide="trophy" class="w-4 h-4 inline mr-1"></i>
+                                ${team.achievement}
+                            </span>
+                            <span class="text-xs opacity-70">Click to expand</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(brick);
+            });
+            
+            lucide.createIcons();
+        }
+
+        // Toggle Brick Expansion
+        function toggleBrick(brick) {
+            // Close all other bricks first
+            document.querySelectorAll('.lego-brick').forEach(b => {
+                if (b !== brick) {
+                    b.classList.remove('expanded');
+                    const icon = b.querySelector('.expand-icon');
+                    if (icon) icon.style.transform = 'rotate(0deg)';
+                }
+            });
+            
+            // Toggle current brick
+            brick.classList.toggle('expanded');
+            const icon = brick.querySelector('.expand-icon');
+            if (icon) {
+                if (brick.classList.contains('expanded')) {
+                    icon.style.transform = 'rotate(180deg)';
+                    // Scroll brick into view if expanded
+                    setTimeout(() => {
+                        brick.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                } else {
+                    icon.style.transform = 'rotate(0deg)';
+                }
+            }
+        }
+
+        // Mobile Menu Toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            const body = document.body;
+            const isDark = body.classList.toggle('dark');
+            localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+            
+            // update icons
+            lucide.createIcons();
+        }
+
+        // initialize dark mode
+        function initDarkMode() {
+            const saved = localStorage.getItem('darkMode');
+            if (saved === 'true') {
+                document.body.classList.add('dark');
+            }
+        }
+
+        // individual block x-plosion
+        function explodeSingleBlock(block) {
+            if (block.classList.contains('exploding')) return;
+            
+            block.classList.add('exploding');
+            const container = document.getElementById('particles-container');
+            const colors = {
+                red: '#ef4444',
+                blue: '#3b82f6',
+                yellow: '#facc15',
+                green: '#22c55e',
+                orange: '#f97316',
+                purple: '#a855f7'
+            };
+            
+            const rect = block.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            const color = colors[block.dataset.color];
+            
+            // create 8 particles
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.backgroundColor = color;
+                particle.style.left = (rect.left - containerRect.left + rect.width / 2) + 'px';
+                particle.style.top = (rect.top - containerRect.top + rect.height / 2) + 'px';
+                
+                // random direction with more velocity
+                const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.5);
+                const velocity = 120 + Math.random() * 80;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.animation = `explode 0.7s ease-out forwards`;
+                
+                container.appendChild(particle);
+            }
+            
+            // Hide original block with scale animation
+            block.style.transition = 'all 0.3s ease';
+            block.style.opacity = '0';
+            block.style.transform = 'scale(0) rotate(180deg)';
+            
+            // restore block after 2 seconds
+            setTimeout(() => {
+                // remove particles
+                const particles = container.querySelectorAll('.particle');
+                particles.forEach(p => p.remove());
+                
+                // restore block with spin animation
+                block.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                block.style.opacity = '1';
+                block.style.transform = 'scale(1) rotate(0deg)';
+                
+                setTimeout(() => {
+                    block.classList.remove('exploding');
+                    block.style.transition = '';
+                }, 500);
+            }, 2000);
+        }
+
+        // legacy function for exploding bricks for future use
+        function explodeBlocks() {
+            const blocks = document.querySelectorAll('.exploding-block:not(.exploding)');
+            blocks.forEach((block, index) => {
+                setTimeout(() => {
+                    explodeSingleBlock(block);
+                }, index * 150);
+            });
+        }
+
+        // initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initDarkMode();
+            renderTeams();
+            
+            // smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+            
+            // add scroll animation for bricks
+            setTimeout(() => {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.opacity = "1";
+                            entry.target.style.transform = "translateY(0)";
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                document.querySelectorAll('.lego-brick').forEach((brick, index) => {
+                    brick.style.opacity = "0";
+                    brick.style.transform = "translateY(30px)";
+                    brick.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
+                    observer.observe(brick);
+                });
+            }, 100);
+            
+            // individual block click handlers, each block explodes individually
+            document.querySelectorAll('.exploding-block').forEach(block => {
+                block.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    explodeSingleBlock(block);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
